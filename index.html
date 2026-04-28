@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Los Michis Famosos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 50px 40px;
+            max-width: 1400px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .main-content.hidden {
+            display: none;
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .main-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn-personajes, .btn-temporadas, .btn-contacto {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 16px 45px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Fredoka', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(245, 87, 108, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-temporadas {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-contacto {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-personajes:hover, .btn-temporadas:hover, .btn-contacto:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 15px 35px rgba(245, 87, 108, 0.6);
+        }
+
+        .btn-temporadas:hover {
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-contacto:hover {
+            box-shadow: 0 15px 35px rgba(79, 172, 254, 0.6);
+        }
+
+        .btn-personajes:active, .btn-temporadas:active, .btn-contacto:active {
+            transform: scale(0.95);
+        }
+
+        .personajes-section, .temporadas-section, .capitulos-section {
+            display: none;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+            position: relative;
+        }
+
+        .personajes-section.active, .temporadas-section.active, .capitulos-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-btn, .back-btn {
+            position: absolute;
+            top: -10px;
+            background: #f5576c;
+            color: white;
+            border: 3px solid white;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .close-btn {
+            right: -10px;
+        }
+
+        .back-btn {
+            left: -10px;
+            font-size: 1.2rem;
+        }
+
+        .close-btn:hover, .back-btn:hover {
+            transform: rotate(90deg) scale(1.1);
+            background: #ff4757;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .personajes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .personaje-card {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 25px;
+            padding: 25px;
+            transition: transform 0.3s ease;
+        }
+
+        .personaje-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .personaje-card.admin-card {
+            background: rgba(40, 40, 40, 0.4);
+            border: 2px solid rgba(100, 100, 100, 0.6);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .personaje-card.admin-card:hover {
+            background: rgba(40, 40, 40, 0.5);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .personaje-card img {
+            width: 100%;
+            max-width: 250px;
+            height: auto;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 4px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .personaje-card.admin-card img {
+            border: 4px solid rgba(100, 100, 100, 0.7);
+        }
+
+        .personaje-card h2 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 12px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .personaje-card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 600;
+        }
+
+        .emoji {
+            font-size: 1.3rem;
+            margin: 0 3px;
+        }
+
+        .titulo-personajes, .titulo-temporadas, .titulo-capitulos {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+
+        .glitch {
+            position: relative;
+            animation: glitch 2s infinite;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 2px 2px 0 #f5576c, -2px -2px 0 #667eea; }
+            25% { text-shadow: -2px 2px 0 #f5576c, 2px -2px 0 #667eea; }
+            50% { text-shadow: 2px -2px 0 #f5576c, -2px 2px 0 #667eea; }
+            75% { text-shadow: -2px -2px 0 #f5576c, 2px 2px 0 #667eea; }
+            100% { text-shadow: 2px 2px 0 #f5576c, -2px -2px 0 #667eea; }
+        }
+
+        .temporadas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .temporada-card {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 25px;
+            padding: 30px;
+            transition: transform 0.3s ease;
+            text-align: left;
+            text-decoration: none;
+            color: white;
+            display: block;
+            cursor: pointer;
+        }
+
+        .temporada-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .temporada-card.clickable {
+            border: 2px solid rgba(76, 175, 80, 0.6);
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .temporada-card.clickable:hover {
+            border: 2px solid #4caf50;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.5);
+        }
+
+        .temporada-numero {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .temporada-card h3 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .temporada-card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 600;
+        }
+
+        .temporada-estado {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 15px;
+        }
+
+        .estado-activa {
+            background: rgba(76, 175, 80, 0.3);
+            border: 2px solid #4caf50;
+        }
+
+        .estado-proximamente {
+            background: rgba(102, 126, 234, 0.3);
+            border: 2px solid #667eea;
+        }
+
+        .ver-playlist {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 0, 0, 0.3);
+            border: 2px solid #ff0000;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .capitulos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .capitulo-card {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 25px;
+            padding: 20px;
+            transition: transform 0.3s ease;
+            text-decoration: none;
+            color: white;
+            display: block;
+            text-align: left;
+        }
+
+        .capitulo-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid #4caf50;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.5);
+        }
+
+        .capitulo-thumbnail {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .capitulo-numero {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #f093fb;
+            margin-bottom: 8px;
+        }
+
+        .capitulo-card h4 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .capitulo-descripcion {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .ver-video {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: rgba(255, 0, 0, 0.3);
+            border: 2px solid #ff0000;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-content" id="mainContent">
+            <h1>BIENVENIDOS A LA PÁGINA OFICIAL DE LOS MICHIS FAMOSOS 🐱✨</h1>
+            
+            <div class="main-buttons">
+                <button class="btn-personajes" onclick="mostrarPersonajes()">
+                    PERSONAJES 😺
+                </button>
+                <button class="btn-temporadas" onclick="mostrarTemporadas()">
+                    TEMPORADAS 📺
+                </button>
+                <a href="https://mail.google.com/mail/u/0/#inbox?compose=jrjtWvMZhzGqQNqnGTBMbdPSJzQwhRhMHFxXLlzcgpwqHgwWbCcwRmhjffkHdJncStHRPJWT" target="_blank" class="btn-contacto">
+                    CONTÁCTANOS Y DANOS IDEAS 💡
+                </a>
+            </div>
+        </div>
+
+        <div class="personajes-section" id="personajes">
+            <button class="close-btn" onclick="cerrarSeccion()">×</button>
+            <h2 class="titulo-personajes">NUESTROS MICHIS FAMOSOS</h2>
+            
+            <div class="personajes-grid">
+                <div class="personaje-card">
+                    <img src="https://i.postimg.cc/S2bq4LNh/Screenshot-2026-04-28-150553.png" alt="Gato Científico">
+                    <h2>GATO CIENTÍFICO 🔬</h2>
+                    <p>
+                        <span class="emoji">🛡️</span> Da escudos protectores <br>
+                        <span class="emoji">🔍</span> Analiza los peligros del entorno <br><br>
+                        El gato más inteligente de todos los michis. Con su bata de laboratorio y sus lentes, 
+                        siempre está listo para proteger a sus amigos y detectar cualquier amenaza.
+                    </p>
+                </div>
+
+                <div class="personaje-card">
+                    <img src="https://i.postimg.cc/9zn2FjfW/Screenshot-2026-04-28-150650.png" alt="El Michi Valiente">
+                    <h2>EL MICHI VALIENTE ⚔️</h2>
+                    <p>
+                        <span class="emoji">💪</span> Toma los riesgos primero <br>
+                        <span class="emoji">🦸</span> Protege a los demás michis <br><br>
+                        El más valiente de todos. No le teme a nada y siempre va al frente para cuidar a sus amigos. 
+                        Cuando hay peligro, él es el primero en lanzarse sin pensarlo dos veces.
+                    </p>
+                </div>
+
+                <div class="personaje-card">
+                    <img src="https://i.postimg.cc/tY3Bvh8Y/Screenshot-2026-04-28-150621.png" alt="Gato Llorón">
+                    <h2>GATO LLORÓN 💧</h2>
+                    <p>
+                        <span class="emoji">😭</span> Poder llorativo extremo <br>
+                        <span class="emoji">🌊</span> Afecta a todos con sus lágrimas <br><br>
+                        Se tomó accidentalmente una poción de poder llorativo del Gato Científico. 
+                        Ahora cuando llora puede afectar a todos a su alrededor. Lo usa a su ventaja 
+                        para atacar a los enemigos con olas de tristeza.
+                    </p>
+                </div>
+
+                <div class="personaje-card">
+                    <img src="https://i.postimg.cc/2bdx9YKN/Screenshot-2026-04-28-150849.png" alt="Michi Cute">
+                    <h2>MICHI CUTE 🥺</h2>
+                    <p>
+                        <span class="emoji">🎭</span> Parece inofensivo pero es peligroso <br>
+                        <span class="emoji">🕵️</span> Roba información con su ternura <br><br>
+                        Este michi tiene la habilidad de parecer inofensivo pero es un gato peligroso para los enemigos. 
+                        Hace que con su ternura los enemigos crean que es parte de ellos. Cuando tiene su confianza, 
+                        empieza a robar información y se la pasa al Michi Científico para rastrear. 
+                        Al terminar ataca y se va.
+                    </p>
+                </div>
+
+                <div class="personaje-card admin-card">
+                    <img src="https://i.postimg.cc/mc14HXpK/Screenshot-2026-04-28-150908.png" alt="ADMIN">
+                    <h2 class="glitch">ADMIN 🖤</h2>
+                    <p>
+                        <span class="emoji">⚙️</span> Controla los glitches en el server <br>
+                        <span class="emoji">👁️</span> Observa todo desde las sombras <br><br>
+                        El admin se encarga de controlar los glitches en el server. Los demás michis no saben 
+                        que están en un server. Él vigila, corrige errores y mantiene todo funcionando. 
+                        Si algo sale mal, él lo arregla antes de que alguien se dé cuenta.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="temporadas-section" id="temporadas">
+            <button class="close-btn" onclick="cerrarSeccion()">×</button>
+            <h2 class="titulo-temporadas">TEMPORADAS DE LOS MICHIS</h2>
+            
+            <div class="temporadas-grid">
+                <div class="temporada-card clickable" onclick="mostrarCapitulosT1()">
+                    <div class="temporada-numero">T1</div>
+                    <h3>EL INICIO: Cómo Empezó Todo</h3>
+                    <p>
+                        La historia de cómo empezó todo y cómo se juntaron los michis. 
+                        Un michi se convierte en la vida real, la primera atacante viene y la derrotan, 
+                        y descubrimos cómo se conocen todos.
+                    </p>
+                    <span class="temporada-estado estado-activa">🟢 ACTIVA</span>
+                    <div class="ver-playlist">▶️ VER 3 CAPÍTULOS</div>
+                </div>
+
+                <a href="https://www.youtube.com/playlist?list=PLxyXzBRtcNXmE1X_sxDjj28DyLIqNI2rw" target="_blank" class="temporada-card clickable">
+                    <div class="temporada-numero">T2</div>
+                    <h3>Todos los problemas empiezan junto a la Navidad</h3>
+                    <p>
+                        El Gato Llorón se toma accidentalmente la poción del Científico durante las fiestas. 
+                        Aparece el Michi Cute y engaña a los enemigos por primera vez usando el espíritu navideño. 
+                        El equipo aprende a trabajar juntos mientras el ADMIN lucha contra glitches de invierno.
+                    </p>
+                    <span class="temporada-estado estado-activa">🟢 ACTIVA</span>
+                    <div class="ver-playlist">▶️ VER TEMPORADA 2 EN YOUTUBE</div>
+                </a>
+
+                <a href="https://www.youtube.com/playlist?list=PLxyXzBRtcNXkgAShW9HTWGVe8M7DFeBYZ" target="_blank" class="temporada-card clickable">
+                    <div class="temporada-numero">T3</div>
+                    <h3>No apta para niños de 4 años porque ay mucho miedo</h3>
+                    <p>
+                        Un virus entra al server y el ADMIN tiene que intervenir directamente. 
+                        Los michis descubren la verdad sobre el server. Batalla épica contra 
+                        el Glitch Final mientras intentan no romper la simulación. Demasiado terror para niños pequeños.
+                    </p>
+                    <span class="temporada-estado estado-activa">🟢 ACTIVA</span>
+                    <div class="ver-playlist">▶️ VER TEMPORADA 3</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="capitulos-section" id="capitulosT1">
+            <button class="back-btn" onclick="volverTemporadas()">←</button>
+            <button class="close-btn" onclick="cerrarSeccion()">×</button>
+            <h2 class="titulo-capitulos">TEMPORADA 1: EL INICIO</h2>
+            
+            <div class="capitulos-grid">
+                <a href="https://youtu.be/8hAGK3L9LL4?si=8ts6KmMxzOjPeN_1" target="_blank" class="capitulo-card">
+                    <img src="https://img.youtube.com/vi/8hAGK3L9LL4/maxresdefault.jpg" alt="Capítulo 1" class="capitulo-thumbnail">
+                    <div class="capitulo-numero">CAPÍTULO 1</div>
+                    <h4>El Michi en la Vida Real</h4>
+                    <div class="capitulo-descripcion">
+                        Un michi se convierte en la vida real y al final vuelve. 
+                        El primer vistazo al mundo de los michis y cómo funciona el server.
+                    </div>
+                    <div class="ver-video">▶️ VER EN YOUTUBE</div>
+                </a>
+
+                <a href="https://youtu.be/_9zeqmFso2Y?si=jNhf2zYZEEfGMVVw" target="_blank" class="capitulo-card">
+                    <img src="https://img.youtube.com/vi/_9zeqmFso2Y/maxresdefault.jpg" alt="Capítulo 2" class="capitulo-thumbnail">
+                    <div class="capitulo-numero">CAPÍTULO 2</div>
+                    <h4>La Primera Atacante</h4>
+                    <div class="capitulo-descripcion">
+                        describtion no especificada devido a que este temporada se publico mas de 1 year
+                    </div>
+                    <div class="ver-video">▶️ VER EN YOUTUBE</div>
+                </a>
+
+                <a href="https://youtu.be/1MyIozDYIP0?si=iXcfZGLZw5cbpwQP" target="_blank" class="capitulo-card">
+                    <img src="https://img.youtube.com/vi/1MyIozDYIP0/maxresdefault.jpg" alt="Capítulo 3" class="capitulo-thumbnail">
+                    <div class="capitulo-numero">CAPÍTULO 3</div>
+                    <h4>Cómo Se Conocen</h4>
+                    <div class="capitulo-descripcion">
+                        describtion no especificada devido a que este temporada se publico mas de 1 year
+                    </div>
+                    <div class="ver-video">▶️ VER EN YOUTUBE</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function mostrarPersonajes() {
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById('personajes').classList.add('active');
+            document.getElementById('temporadas').classList.remove('active');
+            document.getElementById('capitulosT1').classList.remove('active');
+        }
+
+        function mostrarTemporadas() {
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById('temporadas').classList.add('active');
+            document.getElementById('personajes').classList.remove('active');
+            document.getElementById('capitulosT1').classList.remove('active');
+        }
+
+        function mostrarCapitulosT1() {
+            document.getElementById('temporadas').classList.remove('active');
+            document.getElementById('capitulosT1').classList.add('active');
+        }
+
+        function volverTemporadas() {
+            document.getElementById('capitulosT1').classList.remove('active');
+            document.getElementById('temporadas').classList.add('active');
+        }
+
+        function cerrarSeccion() {
+            document.getElementById('personajes').classList.remove('active');
+            document.getElementById('temporadas').classList.remove('active');
+            document.getElementById('capitulosT1').classList.remove('active');
+            document.getElementById('mainContent').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
